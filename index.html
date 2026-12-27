@@ -3,11 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#17212b" />
+    <meta name="theme-color" content="#fbf8f2" />
     <meta name="description" content="چت پلاس؛ یک نمونه‌ی نمایشی از پیام‌رسان فارسی" />
     <title>چت پلاس</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2359d6b1'/%3E%3Cpath d='M16 6v20M6 16h20' stroke='%23102332' stroke-width='4'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="theme.css" />
   </head>
   <body>
     <div class="app-shell">
@@ -15,7 +16,7 @@
         <div class="brand"><span class="brand-mark">+</span><span>چت پلاس</span></div>
         <div class="account-card">
           <div class="avatar avatar-me">آ</div>
-          <div class="account-copy"><strong id="account-name">آراد</strong><span>@arad_n</span></div>
+          <div class="account-copy"><strong id="account-name-side">آراد</strong><span>@arad_n</span></div>
           <button class="icon-button" id="account-menu" aria-label="منوی حساب">•••</button>
         </div>
         <nav class="primary-nav" aria-label="بخش‌های اصلی">
@@ -34,27 +35,52 @@
 
       <main class="main-content">
         <header class="topbar">
-          <button class="mobile-brand" aria-label="چت پلاس">چت <b>پلاس</b><span>+</span></button>
-          <div class="topbar-title"><h1 id="page-title">گفت‌وگوها</h1><p id="page-subtitle">آدم‌های موردعلاقه‌ات همین‌جا هستند</p></div>
+          <div class="topbar-title brand-title"><span class="brand-mark" aria-hidden="true"></span><div><h1 id="page-title">چت پلاس</h1><p id="page-subtitle">پیام‌رسان سکه‌ای</p></div></div>
           <div class="top-actions">
             <label class="search-box"><span>⌕</span><input id="search-input" placeholder="جست‌وجو در چت‌ها" aria-label="جست‌وجو" /></label>
-            <button class="coin-pill" data-open="wallet"><span>◈</span><b id="coin-count-top">۱۸٬۰۰۰</b></button>
+            <button class="premium-pill" data-action="premium">♛ <span>پرمیوم</span></button>
+            <button class="coin-pill" data-open="wallet"><span>▱</span><b id="coin-count-top">۱۸٬۰۰۰</b></button>
             <button class="profile-button" data-open="profile"><span class="avatar avatar-small">آ</span><span id="top-user">آراد</span><span class="chevron">⌄</span></button>
           </div>
         </header>
 
-        <section class="story-strip" aria-label="استوری‌ها">
-          <button class="story-add" id="add-story"><span class="story-plus">+</span><span>استوری تو</span></button>
-          <button class="story-person" data-story="سارا"><span class="story-ring ring-peach"><span class="avatar">س</span></span><span>سارا</span></button>
-          <button class="story-person" data-story="مانی"><span class="story-ring ring-blue"><span class="avatar avatar-blue">م</span></span><span>مانی</span></button>
-          <button class="story-person" data-story="نگار"><span class="story-ring ring-purple"><span class="avatar avatar-purple">ن</span></span><span>نگار</span></button>
-          <button class="story-person" data-story="کیان"><span class="story-ring ring-green"><span class="avatar avatar-green">ک</span></span><span>کیان</span></button>
-          <span class="story-hint">استوری‌های دوستان</span>
+        <section class="welcome-card" aria-label="خلاصه پروفایل">
+          <div class="welcome-top">
+            <div class="welcome-copy">
+              <span class="welcome-kicker">خوش اومدی به چت پلاس</span>
+              <h2 id="account-name">آراد</h2>
+              <p>👑 سطح ۲۰ — افسانه‌ای <span>·</span> دسترسی سازنده</p>
+            </div>
+            <button class="welcome-avatar" data-open="profile" aria-label="ویرایش پروفایل"><span class="avatar avatar-me">آ</span><i>✎</i></button>
+          </div>
+          <div class="welcome-stats">
+            <button class="stat-card" data-open="wallet"><span>سکه</span><strong id="coin-count-hero">۱۸٬۰۰۰</strong></button>
+            <button class="stat-card" data-section="chats"><span>گفت‌وگو</span><strong id="conversation-count">۵</strong></button>
+          </div>
+          <div class="quick-actions">
+            <button data-section="private"><span>♙</span>پیوی</button>
+            <button data-action="games"><span>⊞</span>بازی‌ها</button>
+            <button data-open="wallet"><span>▱</span>سکه</button>
+            <button data-action="premium"><span>♛</span>پرمیوم</button>
+          </div>
+        </section>
+
+        <section class="stories-card" aria-label="استوری‌ها">
+          <div class="stories-heading"><h2>استوری‌ها</h2><span class="story-timer">۲۴ ساعته</span></div>
+          <div class="stories-row">
+            <button class="story-add" id="add-story"><span class="story-plus">+</span><span>استوری من</span></button>
+            <button class="story-person" data-story="سارا"><span class="story-ring ring-peach"><span class="avatar">س</span></span><span>سارا</span></button>
+            <button class="story-person" data-story="مانی"><span class="story-ring ring-blue"><span class="avatar avatar-blue">م</span></span><span>مانی</span></button>
+            <button class="story-person" data-story="نگار"><span class="story-ring ring-purple"><span class="avatar avatar-purple">ن</span></span><span>نگار</span></button>
+            <button class="story-person" data-story="کیان"><span class="story-ring ring-green"><span class="avatar avatar-green">ک</span></span><span>کیان</span></button>
+          </div>
+          <p id="story-empty">هنوز استوری فعالی نیست؛ اولین استوری رو بگذار.</p>
+          <div id="story-latest" class="story-latest" hidden></div>
         </section>
 
         <div class="content-grid">
           <section class="list-panel" aria-label="فهرست">
-            <div class="panel-heading"><div><span class="eyebrow">فضای تو</span><h2 id="list-title">پیام‌های اخیر</h2></div><button class="round-action" id="new-chat" aria-label="گفت‌وگوی جدید">＋</button></div>
+            <div class="panel-heading"><div><span class="eyebrow">فضای تو</span><h2 id="list-title">گفت‌وگوهای من</h2></div><button class="new-chat-button" id="new-chat">＋ گپ جدید</button></div>
             <div id="section-tools" class="section-tools"></div>
             <div id="conversation-list" class="conversation-list"></div>
             <div class="list-foot"><span class="online-dot"></span>همه‌چیز برای یک گفت‌وگوی خوب آماده‌ست</div>
@@ -89,7 +115,7 @@
       </main>
     </div>
     <nav class="mobile-nav" aria-label="منوی پایین">
-      <button class="active" data-section="chats"><span>▤</span>چت‌ها</button><button data-section="groups"><span>♧</span>گروه‌ها</button><button data-section="discover"><span>⌕</span>پیشنهادی</button><button data-section="visitors"><span>◉</span>بازدید</button>
+      <button data-action="profile"><span>♙</span>پروفایل</button><button data-action="games"><span>⊞</span>بازی‌ها</button><button data-section="groups"><span>♧</span>گروه‌ها</button><button data-section="private"><span>♙</span>پیوی</button><button class="active" data-section="chats"><span>●</span>گفت‌وگوها</button>
     </nav>
     <div class="toast-region" id="toast-region" aria-live="polite"></div>
     <dialog id="app-dialog" class="app-dialog"><form method="dialog" class="dialog-close-form"><button class="dialog-close" aria-label="بستن">×</button></form><div id="dialog-content"></div></dialog>

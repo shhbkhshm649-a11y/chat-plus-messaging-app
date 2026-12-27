@@ -4,8 +4,8 @@
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const storageKey = "chat-plus-demo-v1";
   const defaults = {
-    name: "آراد", username: "arad_n", coins: 18000, premiumUntil: 0, ownedStickers: [],
-    nameColor: "#eef4f7", stories: [], saved: [], messages: [],
+    name: "آراد", username: "arad_n", coins: 18000, premiumUntil: 0, ownedStickers: [], avatarData: "",
+    nameColor: "#342a1c", stories: [], saved: [], messages: [],
     conversations: [
       { id: "sara", name: "سارا محمدی", letter: "س", color: "", preview: "حتماً! توی گروه هم به بقیه می‌گم.", time: "۱۰:۲۷", unread: 2, online: true },
       { id: "friends", name: "رفقای قدیمی", letter: "ر", color: "avatar-blue", preview: "مانی: جمعه همگی آزادین؟", time: "دیروز", unread: 4, group: true },
@@ -31,6 +31,7 @@
       const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
       if (!saved || typeof saved !== "object") return structuredClone(defaults);
       return { ...structuredClone(defaults), ...saved,
+        nameColor: typeof saved.nameColor === "string" && /^#[\da-f]{6}$/i.test(saved.nameColor) && saved.nameColor.toLowerCase() !== "#eef4f7" ? saved.nameColor : defaults.nameColor,
         conversations: Array.isArray(saved.conversations) ? saved.conversations : structuredClone(defaults.conversations),
         groups: Array.isArray(saved.groups) ? saved.groups : structuredClone(defaults.groups),
         visitors: Array.isArray(saved.visitors) ? saved.visitors : structuredClone(defaults.visitors),
@@ -55,20 +56,27 @@
   function updateHeader() {
     $("#coin-count").textContent = faNumber(state.coins);
     $("#coin-count-top").textContent = faNumber(state.coins);
-    $("#account-name").textContent = state.name;
-    $("#top-user").textContent = state.name;
-    $("#account-name").style.color = state.nameColor;
+    $("#coin-count-hero").textContent = faNumber(state.coins);
+    $("#conversation-count").textContent = faNumber(state.conversations.length);
+    const decorations = `${state.ownedStickers.join(" ")}${Date.now() < state.premiumUntil ? " 🔵" : ""}`;
+    $("#account-name").innerHTML = `${escapeHTML(state.name)} ${escapeHTML(decorations)}`;
+    $("#top-user").innerHTML = `${escapeHTML(state.name)} ${escapeHTML(decorations)}`;
+    $("#account-name").style.color = /^#[\da-f]{6}$/i.test(state.nameColor) ? state.nameColor : defaults.nameColor;
+    $$(".avatar-me").forEach(avatar => {
+      avatar.innerHTML = state.avatarData ? `<img src="${escapeHTML(state.avatarData)}" alt="">` : escapeHTML(state.name[0] || "آ");
+    });
   }
   function avatarMarkup(item, extra = "") {
-    return `<span class="avatar ${item.color || ""} ${extra}">${escapeHTML(item.letter || item.name?.[0] || "?")}</span>`;
+    const content = item.avatarData ? `<img src="${escapeHTML(item.avatarData)}" alt="">` : escapeHTML(item.letter || item.name?.[0] || "?");
+    return `<span class="avatar ${item.color || ""} ${extra}">${content}</span>`;
   }
   function renderConversationList() {
     const list = $("#conversation-list");
     const query = $("#search-input").value.trim().toLocaleLowerCase("fa");
     let rows = [];
-    if (currentSection === "chats") {
-      rows = state.conversations.filter(item => `${item.name} ${item.preview}`.toLocaleLowerCase("fa").includes(query));
-      $("#list-title").textContent = "پیام‌های اخیر";
+    if (currentSection === "chats" || currentSection === "private") {
+      rows = state.conversations.filter(item => (currentSection !== "private" || !item.group) && `${item.name} ${item.preview}`.toLocaleLowerCase("fa").includes(query));
+      $("#list-title").textContent = currentSection === "private" ? "پیام‌های خصوصی" : "گفت‌وگوهای من";
       $("#section-tools").innerHTML = "";
       list.innerHTML = rows.length ? rows.map(item => `<button class="conversation ${item.id === selectedConversation ? "selected" : ""}" data-conversation="${escapeHTML(item.id)}">${avatarMarkup(item)}<span class="conversation-copy"><span class="conversation-top"><strong>${escapeHTML(item.name)}</strong><time>${escapeHTML(item.time)}</time></span><span class="conversation-bottom"><span>${escapeHTML(item.preview)}</span>${item.unread ? `<b class="unread">${faNumber(item.unread)}</b>` : ""}</span></span></button>`).join("") : `<div class="list-empty"><strong>چتی پیدا نشد</strong>عبارت دیگری را جست‌وجو کن.</div>`;
       $$(".conversation", list).forEach(button => button.addEventListener("click", () => selectConversation(button.dataset.conversation)));
@@ -115,16 +123,43 @@
     }));
     target.scrollTop = target.scrollHeight;
   }
+  function renderStories() {
+    const latest = state.stories.at(-1);
+    const empty = $("#story-empty");
+    const preview = $("#story-latest");
+    const addButton = $("#add-story");
+    addButton.innerHTML = `<span class="story-plus">${latest ? "✓" : "+"}</span><span>${latest ? `استوری من (${faNumber(state.stories.length)})` : "استوری من"}</span>`;
+    if (!latest) {
+      empty.hidden = false;
+      preview.hidden = true;
+      preview.replaceChildren();
+      return;
+    }
+    empty.hidden = true;
+    preview.hidden = false;
+    if (latest.media && latest.mediaType?.startsWith("video/")) {
+      preview.innerHTML = `<video controls playsinline src="${escapeHTML(latest.media)}"></video><p>${escapeHTML(latest.text || "")}</p>`;
+    } else if (latest.media) {
+      preview.innerHTML = `<img src="${escapeHTML(latest.media)}" alt="آخرین استوری"><p>${escapeHTML(latest.text || "")}</p>`;
+    } else {
+      preview.textContent = latest.text;
+    }
+  }
   function selectConversation(id) {
     selectedConversation = id;
     const row = state.conversations.find(item => item.id === id);
     if (row) row.unread = 0;
+    $(".content-grid").classList.add("show-chat");
     save(); renderConversationList(); renderMessages();
+    if (window.innerWidth < 720) $("#chat-panel").scrollIntoView({ behavior: "smooth", block: "start" });
   }
   function setSection(section) {
     currentSection = section;
-    const titles = { chats: ["گفت‌وگوها", "آدم‌های موردعلاقه‌ات همین‌جا هستند"], groups: ["گروه‌ها", "گپ‌های جمعی خودت"], discover: ["گپ‌های پیشنهادی", "گفت‌وگوی تازه‌ای پیدا کن"], visitors: ["بازدید پروفایل", "بدان چه کسانی به پروفایلت سر زده‌اند"] };
-    $("#page-title").textContent = titles[section][0]; $("#page-subtitle").textContent = titles[section][1];
+    const titles = { chats: "گفت‌وگوهای من", private: "پیام‌های خصوصی", groups: "گروه‌های من", discover: "گپ‌های پیشنهادی", visitors: "بازدیدهای پروفایل" };
+    $("#page-title").textContent = "چت پلاس";
+    $("#page-subtitle").textContent = "پیام‌رسان سکه‌ای";
+    $("#list-title").textContent = titles[section] || titles.chats;
+    $(".content-grid").classList.remove("show-chat");
     renderConversationList();
   }
   function openDialog(content) {
@@ -142,28 +177,51 @@
       <p class="form-note">هزینه‌های گفت‌وگو و امکانات فقط در همین مرورگر شبیه‌سازی می‌شوند؛ هیچ پرداختی انجام نمی‌شود.</p>`);
   }
   function showPremium() {
-    const plans = [["یک‌ماهه", "۵٬۰۰۰"], ["سه‌ماهه", "۷٬۰۰۰"], ["دوازده‌ماهه", "۱۰٬۰۰۰"]];
+    const plans = [["یک‌ماهه", "۵٬۰۰۰", 5000, 30], ["سه‌ماهه", "۷٬۰۰۰", 7000, 90], ["دوازده‌ماهه", "۱۰٬۰۰۰", 10000, 365]];
     openDialog(`<h2>چت پلاس پرمیوم ✦</h2><p>امکانات بیشتر برای پروفایل و استوری‌ها؛ خرید در این پیش‌نمایش با سکه‌ی آزمایشی انجام می‌شود.</p>
-      ${plans.map(([name, cost], index) => `<div class="dialog-card plan-row"><span class="coin-icon">✦</span><div><strong>پرمیوم ${name}</strong><small>تیک آبی، استوری بیشتر و رنگ نام ${index === 0 ? "" : "· ساخت GIF"}</small></div><button class="primary-button" data-premium="${[5000,7000,10000][index]}">خرید · ${cost}</button></div>`).join("")}
+      ${plans.map(([name, label, cost, days]) => `<div class="dialog-card plan-row"><span class="coin-icon">✦</span><div><strong>پرمیوم ${name}</strong><small>تیک آبی، استوری بیشتر و رنگ نام · ساخت GIF</small></div><button class="primary-button" data-premium="${cost}" data-days="${days}">خرید · ${label}</button></div>`).join("")}
       <p class="form-note">موجودی فعلی: ${faNumber(state.coins)} سکه. امکانات پرمیوم نمایشی‌اند.</p>`);
     $$("[data-premium]").forEach(button => button.addEventListener("click", () => {
       const cost = Number(button.dataset.premium);
-      if (spend(cost, "پرمیوم آزمایشی فعال شد.")) { state.premiumUntil = Date.now() + 30 * 86400000; save(); closeDialog(); }
+      if (spend(cost, "پرمیوم آزمایشی فعال شد.")) { state.premiumUntil = Math.max(Date.now(), state.premiumUntil) + Number(button.dataset.days) * 86400000; save(); updateHeader(); closeDialog(); }
     }));
   }
   function openProfileEditor() {
     openDialog(`<h2>پروفایل من</h2><p>نمایش و تنظیمات نمایشی حساب</p>
       <div class="dialog-card profile-preview">${avatarMarkup({ letter: state.name[0] || "آ", color: "avatar-me" })}<div><strong style="color:${escapeHTML(state.nameColor)}">${escapeHTML(state.name)} ${Date.now() < state.premiumUntil ? "✓" : ""}</strong><small>@${escapeHTML(state.username)}</small></div></div>
+      <label class="form-field">عکس پروفایل<input id="edit-avatar" type="file" accept="image/*"></label>
       <label class="form-field">نام نمایشی<input id="edit-name" maxlength="24" value="${escapeHTML(state.name)}"></label>
       <label class="form-field">نام کاربری<input id="edit-username" maxlength="24" value="${escapeHTML(state.username)}" dir="ltr"></label>
       <label class="form-field setting-row"><span>رنگ نام ${Date.now() < state.premiumUntil ? "" : "(ویژه‌ی پرمیوم)"}</span><input id="edit-color" type="color" value="${escapeHTML(state.nameColor)}" ${Date.now() < state.premiumUntil ? "" : "disabled"}></label>
-      <div class="dialog-actions"><button class="primary-button" data-dialog-action="save-profile">ذخیره تغییرات</button><button class="secondary-button" data-dialog-action="premium">خرید پرمیوم</button><button class="secondary-button" data-dialog-action="password">تغییر رمز عبور</button></div>
+      <div class="dialog-actions"><button class="primary-button" data-dialog-action="save-profile">ذخیره تغییرات</button><button class="secondary-button" data-dialog-action="stickers">استیکر نام</button><button class="secondary-button" data-dialog-action="premium">خرید پرمیوم</button><button class="secondary-button" data-dialog-action="password">تغییر رمز عبور</button></div>
       <p class="form-note">برای ورود امن و تغییر رمز واقعی، سرویس احراز هویت سمت‌سرور لازم است؛ این نمونه رمز ذخیره نمی‌کند.</p>`);
+    $("#edit-avatar").addEventListener("change", event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/") || file.size > 700 * 1024) { toast("عکس باید تصویر و کوچک‌تر از ۷۰۰ کیلوبایت باشد.", "error"); event.target.value = ""; return; }
+      const reader = new FileReader();
+      reader.addEventListener("load", () => {
+        if (typeof reader.result !== "string") { toast("خواندن عکس انجام نشد.", "error"); return; }
+        state.avatarData = reader.result; save(); updateHeader(); closeDialog(); openProfileEditor(); toast("عکس پروفایل در همین مرورگر ذخیره شد.", "success");
+      });
+      reader.addEventListener("error", () => toast("خواندن عکس انجام نشد.", "error"));
+      reader.readAsDataURL(file);
+    });
+  }
+  function showStickerShop() {
+    const stickers = [["👹", "۲٬۰۰۰", 2000], ["☠️", "۳٬۰۰۰", 3000]];
+    openDialog(`<h2>استیکر کنار نام</h2><p>استیکر خریداری‌شده کنار نام نمایشی‌ات نشان داده می‌شود. پرداخت فقط با سکه‌ی آزمایشی است.</p>
+      ${stickers.map(([emoji, costLabel, cost]) => `<div class="dialog-card plan-row"><strong class="name-sticker">${emoji}</strong><div><strong>استیکر ویژه</strong><small>${state.ownedStickers.includes(emoji) ? "خریداری‌شده" : `${costLabel} سکه`}</small></div><button class="primary-button" data-sticker="${emoji}" data-cost="${cost}" ${state.ownedStickers.includes(emoji) ? "disabled" : ""}>${state.ownedStickers.includes(emoji) ? "خریداری شد" : "خرید"}</button></div>`).join("")}`);
+    $$("[data-sticker]").forEach(button => button.addEventListener("click", () => {
+      if (spend(Number(button.dataset.cost), "استیکر به نامت اضافه شد.")) {
+        state.ownedStickers.push(button.dataset.sticker); save(); updateHeader(); showStickerShop();
+      }
+    }));
   }
   function showProfile(name = state.name) {
     const isMe = name === state.name;
-    openDialog(`<h2>پروفایل ${isMe ? "من" : escapeHTML(name)}</h2><p>پروفایل نمونه‌ی چت پلاس</p><div class="dialog-card profile-preview">${avatarMarkup({ name, letter: name[0], color: isMe ? "avatar-me" : "" })}<div><strong>${escapeHTML(name)} ${isMe && Date.now() < state.premiumUntil ? "🔵" : ""}</strong><small>${isMe ? `@${escapeHTML(state.username)}` : "عضو چت پلاس"}</small></div></div>
-      <div class="dialog-actions">${isMe ? '<button class="primary-button" data-dialog-action="edit-profile">ویرایش پروفایل</button>' : '<button class="primary-button" data-dialog-action="start-chat">ارسال پیام</button>'}<button class="secondary-button" data-dialog-action="stories">افزودن استوری</button></div>
+    openDialog(`<h2>پروفایل ${isMe ? "من" : escapeHTML(name)}</h2><p>پروفایل نمونه‌ی چت پلاس</p><div class="dialog-card profile-preview">${avatarMarkup({ name, letter: name[0], color: isMe ? "avatar-me" : "", avatarData: isMe ? state.avatarData : "" })}<div><strong>${escapeHTML(name)} ${isMe ? escapeHTML(state.ownedStickers.join(" ")) : ""} ${isMe && Date.now() < state.premiumUntil ? "🔵" : ""}</strong><small>${isMe ? `@${escapeHTML(state.username)}` : "عضو چت پلاس"}</small></div></div>
+      <div class="dialog-actions">${isMe ? '<button class="primary-button" data-dialog-action="edit-profile">ویرایش پروفایل</button>' : '<button class="primary-button" data-dialog-action="start-chat">ارسال پیام</button>'}<button class="secondary-button" data-dialog-action="stories">افزودن استوری</button>${isMe ? '<button class="secondary-button" data-dialog-action="stickers">استیکر نام</button>' : ""}</div>
       ${isMe ? '<p class="form-note">داستان‌ها، عکس پروفایل و تنظیمات خصوصی در این نسخه نمایشی هستند.</p>' : ""}`);
   }
   function showSaved() {
@@ -217,6 +275,7 @@
     }
     selectedConversation = id;
     setSection("chats");
+    $(".content-grid").classList.add("show-chat");
     renderMessages();
     if (window.innerWidth < 720) $("#chat-panel").scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -246,13 +305,24 @@
     $("[data-story-submit]")?.addEventListener("click", () => {
       const text = $("#story-text").value.trim(); const file = $("#story-file").files[0];
       if (!text && !file) { toast("متن یا یک عکس/ویدیو انتخاب کن.", "error"); return; }
-      state.stories.push({ text: text || file.name, at: Date.now() }); save(); closeDialog(); toast("استوری روی همین دستگاه ذخیره شد.", "success");
-      $("#add-story").innerHTML = `<span class="story-plus">✓</span><span>استوری تو (${faNumber(state.stories.length)})</span>`;
+      if (file && (!file.type.startsWith("image/") && !file.type.startsWith("video/") || file.size > 700 * 1024)) {
+        toast("فقط عکس یا ویدیوی کوچک‌تر از ۷۰۰ کیلوبایت پذیرفته می‌شود.", "error"); return;
+      }
+      const publish = media => {
+        state.stories.push({ text: text || "", media, mediaType: file?.type || "", at: Date.now() });
+        save(); closeDialog(); renderStories(); toast("استوری روی همین دستگاه ذخیره شد.", "success");
+      };
+      if (!file) { publish(""); return; }
+      const reader = new FileReader();
+      reader.addEventListener("load", () => typeof reader.result === "string" ? publish(reader.result) : toast("خواندن فایل انجام نشد.", "error"));
+      reader.addEventListener("error", () => toast("خواندن فایل انجام نشد.", "error"));
+      reader.readAsDataURL(file);
     });
   }
   function handleDialogAction(action) {
     if (action === "premium") showPremium();
     if (action === "games") showGames();
+    if (action === "stickers") showStickerShop();
     if (action === "edit-profile") openProfileEditor();
     if (action === "save-profile") {
       const name = $("#edit-name").value.trim(), username = $("#edit-username").value.trim();
@@ -270,8 +340,11 @@
     if (action === "start-chat") { closeDialog(); startNewChat(); }
   }
   function initialize() {
-    updateHeader(); renderConversationList(); renderMessages();
+    updateHeader(); renderConversationList(); renderMessages(); renderStories();
     $$(".nav-item[data-section], .mobile-nav [data-section]").forEach(button => button.addEventListener("click", () => setSection(button.dataset.section)));
+    $$("[data-action='profile']").forEach(button => button.addEventListener("click", openProfileEditor));
+    $$("[data-action='games']").forEach(button => button.addEventListener("click", showGames));
+    $$("[data-action='premium']").forEach(button => button.addEventListener("click", showPremium));
     $$("[data-open='wallet']").forEach(button => button.addEventListener("click", openWallet));
     $$("[data-open='profile']").forEach(button => button.addEventListener("click", () => openProfileEditor()));
     $("#search-input").addEventListener("input", renderConversationList);
