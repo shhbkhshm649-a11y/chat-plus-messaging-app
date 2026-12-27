@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#17212b" />
+    <meta name="description" content="چت پلاس؛ یک نمونه‌ی نمایشی از پیام‌رسان فارسی" />
+    <title>چت پلاس</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2359d6b1'/%3E%3Cpath d='M16 6v20M6 16h20' stroke='%23102332' stroke-width='4'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand"><span class="brand-mark">+</span><span>چت پلاس</span></div>
+        <div class="account-card">
+          <div class="avatar avatar-me">آ</div>
+          <div class="account-copy"><strong id="account-name">آراد</strong><span>@arad_n</span></div>
+          <button class="icon-button" id="account-menu" aria-label="منوی حساب">•••</button>
+        </div>
+        <nav class="primary-nav" aria-label="بخش‌های اصلی">
+          <button class="nav-item active" data-section="chats"><span class="nav-icon">▤</span>گفت‌وگوها<span class="nav-count">۳</span></button>
+          <button class="nav-item" data-section="groups"><span class="nav-icon">♧</span>گروه‌ها</button>
+          <button class="nav-item" data-section="discover"><span class="nav-icon">⌕</span>گپ‌های پیشنهادی</button>
+          <button class="nav-item" data-section="visitors"><span class="nav-icon">◉</span>بازدید پروفایل</button>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="coin-card"><div><span class="coin-icon">◈</span><strong id="coin-count">۱۸٬۰۰۰</strong><small>سکه</small></div><button class="small-button" data-open="wallet">+</button></div>
+          <button class="nav-item" data-open="profile"><span class="nav-icon">⚙</span>تنظیمات پروفایل</button>
+          <button class="nav-item logout-link" id="logout"><span class="nav-icon">↪</span>خروج از حساب</button>
+          <p class="demo-note">نسخه‌ی نمایشی · اطلاعات فقط روی همین مرورگر ذخیره می‌شود</p>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <button class="mobile-brand" aria-label="چت پلاس">چت <b>پلاس</b><span>+</span></button>
+          <div class="topbar-title"><h1 id="page-title">گفت‌وگوها</h1><p id="page-subtitle">آدم‌های موردعلاقه‌ات همین‌جا هستند</p></div>
+          <div class="top-actions">
+            <label class="search-box"><span>⌕</span><input id="search-input" placeholder="جست‌وجو در چت‌ها" aria-label="جست‌وجو" /></label>
+            <button class="coin-pill" data-open="wallet"><span>◈</span><b id="coin-count-top">۱۸٬۰۰۰</b></button>
+            <button class="profile-button" data-open="profile"><span class="avatar avatar-small">آ</span><span id="top-user">آراد</span><span class="chevron">⌄</span></button>
+          </div>
+        </header>
+
+        <section class="story-strip" aria-label="استوری‌ها">
+          <button class="story-add" id="add-story"><span class="story-plus">+</span><span>استوری تو</span></button>
+          <button class="story-person" data-story="سارا"><span class="story-ring ring-peach"><span class="avatar">س</span></span><span>سارا</span></button>
+          <button class="story-person" data-story="مانی"><span class="story-ring ring-blue"><span class="avatar avatar-blue">م</span></span><span>مانی</span></button>
+          <button class="story-person" data-story="نگار"><span class="story-ring ring-purple"><span class="avatar avatar-purple">ن</span></span><span>نگار</span></button>
+          <button class="story-person" data-story="کیان"><span class="story-ring ring-green"><span class="avatar avatar-green">ک</span></span><span>کیان</span></button>
+          <span class="story-hint">استوری‌های دوستان</span>
+        </section>
+
+        <div class="content-grid">
+          <section class="list-panel" aria-label="فهرست">
+            <div class="panel-heading"><div><span class="eyebrow">فضای تو</span><h2 id="list-title">پیام‌های اخیر</h2></div><button class="round-action" id="new-chat" aria-label="گفت‌وگوی جدید">＋</button></div>
+            <div id="section-tools" class="section-tools"></div>
+            <div id="conversation-list" class="conversation-list"></div>
+            <div class="list-foot"><span class="online-dot"></span>همه‌چیز برای یک گفت‌وگوی خوب آماده‌ست</div>
+          </section>
+          <section class="chat-panel" id="chat-panel">
+            <div class="chat-heading">
+              <div class="chat-person"><span class="avatar avatar-chat" id="chat-avatar">س</span><div><h2 id="chat-title">سارا محمدی</h2><p id="chat-status"><span class="online-dot"></span>آنلاین</p></div></div>
+              <div class="chat-heading-actions"><button class="icon-button" aria-label="تماس صوتی" title="تماس صوتی">⌕</button><button class="icon-button" aria-label="تماس تصویری" title="تماس تصویری">▣</button><button class="icon-button" id="chat-more" aria-label="گزینه‌ها">•••</button></div>
+            </div>
+            <div class="chat-banner"><span>✦</span><div><strong>گفت‌وگوی امن و صمیمی</strong><small>پیام‌ها در این پیش‌نمایش فقط روی دستگاه شما هستند.</small></div><button class="banner-close" aria-label="بستن">×</button></div>
+            <div class="messages" id="messages">
+              <div class="day-divider"><span>امروز</span></div>
+              <div class="message-row"><span class="message-avatar">س</span><div class="message received"><p>سلام! بالاخره چت پلاس رو پیدا کردی 😊</p><time>۱۰:۲۴</time><button class="reply-button" title="پاسخ">↩</button></div></div>
+              <div class="message-row mine"><div class="message sent"><p>آره، ظاهرش خیلی قشنگه! ✨</p><time>۱۰:۲۵ <b>✓✓</b></time><button class="reply-button" title="پاسخ">↩</button></div></div>
+              <div class="message-row"><span class="message-avatar">س</span><div class="message received"><p>بیا برای آخر هفته یه برنامه بچینیم.</p><time>۱۰:۲۶</time><button class="reply-button" title="پاسخ">↩</button></div></div>
+              <div class="message-row mine"><div class="message sent"><p>حتماً! توی گروه هم به بقیه می‌گم.</p><time>۱۰:۲۷ <b>✓✓</b></time><button class="reply-button" title="پاسخ">↩</button></div></div>
+            </div>
+            <div class="composer-wrap">
+              <div id="reply-preview" class="reply-preview" hidden><span>پاسخ به پیام</span><button aria-label="لغو پاسخ">×</button></div>
+              <form class="composer" id="message-form">
+                <button type="button" class="composer-tool" id="attach-button" aria-label="ارسال رسانه">＋</button>
+                <input id="message-input" autocomplete="off" placeholder="پیامت رو بنویس..." aria-label="متن پیام" />
+                <button type="button" class="composer-tool" id="saved-button" title="پیام‌های ذخیره‌شده" aria-label="پیام‌های ذخیره‌شده">▣</button>
+                <button type="button" class="composer-tool" id="voice-button" title="ویس نمایشی" aria-label="ضبط ویس">◖</button>
+                <button class="send-button" type="submit" aria-label="ارسال پیام">➤</button>
+              </form>
+              <input id="file-input" type="file" accept="image/*,video/*,audio/*" hidden />
+              <p class="composer-hint">Enter برای ارسال <span>·</span> گفت‌وگوی نمایشی</p>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+    <nav class="mobile-nav" aria-label="منوی پایین">
+      <button class="active" data-section="chats"><span>▤</span>چت‌ها</button><button data-section="groups"><span>♧</span>گروه‌ها</button><button data-section="discover"><span>⌕</span>پیشنهادی</button><button data-section="visitors"><span>◉</span>بازدید</button>
+    </nav>
+    <div class="toast-region" id="toast-region" aria-live="polite"></div>
+    <dialog id="app-dialog" class="app-dialog"><form method="dialog" class="dialog-close-form"><button class="dialog-close" aria-label="بستن">×</button></form><div id="dialog-content"></div></dialog>
+    <script src="app.js"></script>
+  </body>
+</html>
